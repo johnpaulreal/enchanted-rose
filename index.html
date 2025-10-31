@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enchanted Rose</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #000000 0%, #000000 30%, #000000 70%, #000000 100%);
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Starry night background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite;
+            opacity: 0;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; }
+            50% { opacity: var(--opacity); }
+        }
+
+        .reveal-button {
+            padding: clamp(15px, 4vw, 20px) clamp(30px, 8vw, 50px);
+            font-size: clamp(18px, 5vw, 24px);
+            font-family: 'Georgia', serif;
+            color: #ffffff;
+            background: linear-gradient(135deg, rgba(39, 0, 16, 0.8), rgba(132, 0, 70, 0.8));
+            border: 3px solid  #a00018;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            z-index: 1000;
+            animation: buttonPulse 2s ease-in-out infinite;
+            margin-bottom: 40px;
+        }
+
+        @keyframes buttonPulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(255, 0, 111, 0.5); }
+            50% { box-shadow: 0 0 50px rgba(198, 8, 8, 0.8), 0 0 70px rgba(168, 0, 39, 0.4); }
+        }
+
+        .reveal-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 50px rgba(241, 10, 10, 0.8), 0 0 80px rgba(255, 0, 0, 0.5);
+        }
+
+        .reveal-button:active {
+            transform: scale(0.95);
+        }
+
+        .reveal-button.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0);
+        }
+
+        .container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            perspective: 1000px;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 1.5s ease;
+            width: min(90vw, 400px);
+            height: auto;
+        }
+
+        .container.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .dome {
+            position: relative;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 3/4;
+            max-height: 60vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .glass {
+            position: absolute;
+            width: 90%;
+            height: 85%;
+            bottom: 10%;
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.05) 0%,
+                rgba(255, 255, 255, 0.02) 50%,
+                rgba(255, 255, 255, 0.08) 100%);
+            border-radius: 50% 50% 0 0;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-bottom: none;
+            backdrop-filter: blur(10px);
+            box-shadow: 
+                inset 0 0 50px rgba(255, 255, 255, 0.05),
+                0 0 50px rgba(255, 107, 107, 0.3),
+                0 0 100px rgba(255, 107, 107, 0.2);
+            overflow: hidden;
+            animation: glassShine 4s ease-in-out infinite;
+        }
+
+        @keyframes glassShine {
+            0%, 100% { box-shadow: inset 0 0 50px rgba(255, 255, 255, 0.05), 0 0 50px rgba(255, 107, 107, 0.3), 0 0 100px rgba(255, 107, 107, 0.2); }
+            50% { box-shadow: inset 0 0 60px rgba(255, 255, 255, 0.1), 0 0 60px rgba(255, 107, 107, 0.4), 0 0 120px rgba(255, 107, 107, 0.3); }
+        }
+
+        .base {
+            position: absolute;
+            bottom: 0;
+            width: 105%;
+            height: 10%;
+            background: linear-gradient(to bottom, #8b7355, #6b5744);
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 2px solid #5a4632;
+        }
+
+        .base::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            right: 10px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.3), transparent);
+        }
+
+        .rose-container {
+            position: absolute;
+            bottom: 15%;
+            width: 100%;
+            height: 70%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 10;
+        }
+
+        .stem {
+            position: absolute;
+            bottom: 0;
+            width: 2.5%;
+            height: 45%;
+            background: linear-gradient(to bottom, #2d5016, #1a3d0a);
+            border-radius: 4px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            transform-origin: bottom center;
+            animation: stemSway 8s ease-in-out infinite;
+        }
+
+        @keyframes stemSway {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-2deg); }
+            75% { transform: rotate(2deg); }
+        }
+
+        .leaf {
+            position: absolute;
+            width: 15%;
+            height: 5%;
+            background: linear-gradient(135deg, #2d5016, #3d6820);
+            border-radius: 0 50% 50% 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .leaf.left {
+            top: 15%;
+            left: -12%;
+            transform: rotate(-45deg);
+        }
+
+        .leaf.right {
+            top: 25%;
+            right: -12%;
+            transform: rotate(45deg) scaleX(-1);
+        }
+
+        .rose {
+            position: absolute;
+            bottom: 40%;
+            width: 30%;
+            height: 25%;
+            animation: roseGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes roseGlow {
+            0%, 100% { 
+                filter: drop-shadow(0 0 30px rgba(255, 50, 50, 0.8)) 
+                        drop-shadow(0 0 50px rgba(255, 50, 50, 0.6))
+                        drop-shadow(0 0 70px rgba(255, 0, 0, 0.4));
+            }
+            50% { 
+                filter: drop-shadow(0 0 50px rgba(255, 50, 50, 1)) 
+                        drop-shadow(0 0 80px rgba(255, 50, 50, 0.8))
+                        drop-shadow(0 0 100px rgba(255, 0, 0, 0.6));
+            }
+        }
+
+        .petal {
+            position: absolute;
+            width: 50%;
+            height: 60%;
+            background: radial-gradient(ellipse at 30% 30%, #930505, #ab0000, #a00018);
+            border-radius: 50% 50% 50% 0;
+            transform-origin: bottom right;
+            box-shadow: inset -5px -5px 15px rgba(0, 0, 0, 0.3),
+                        0 0 20px rgba(255, 50, 50, 0.6);
+            animation: petalPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes petalPulse {
+            0%, 100% { 
+                box-shadow: inset -5px -5px 15px rgba(0, 0, 0, 0.3),
+                            0 0 20px rgba(255, 50, 50, 0.6);
+            }
+            50% { 
+                box-shadow: inset -5px -5px 15px rgba(0, 0, 0, 0.3),
+                            0 0 35px rgba(255, 50, 50, 0.9),
+                            0 0 50px rgba(255, 0, 0, 0.4);
+            }
+        }
+
+        .petal:nth-child(1) { transform: rotate(0deg) translate(0, 0); }
+        .petal:nth-child(2) { transform: rotate(72deg) translate(0, 0); }
+        .petal:nth-child(3) { transform: rotate(144deg) translate(0, 0); }
+        .petal:nth-child(4) { transform: rotate(216deg) translate(0, 0); }
+        .petal:nth-child(5) { transform: rotate(288deg) translate(0, 0); }
+
+        .petal.inner {
+            width: 35%;
+            height: 45%;
+            background: radial-gradient(ellipse at 30% 30%,#930505, #ab0000, #a00018);
+        }
+
+        .petal.inner:nth-child(6) { transform: rotate(36deg) scale(0.8) translate(5px, 5px); }
+        .petal.inner:nth-child(7) { transform: rotate(108deg) scale(0.8) translate(5px, 5px); }
+        .petal.inner:nth-child(8) { transform: rotate(180deg) scale(0.8) translate(5px, 5px); }
+        .petal.inner:nth-child(9) { transform: rotate(252deg) scale(0.8) translate(5px, 5px); }
+        .petal.inner:nth-child(10) { transform: rotate(324deg) scale(0.8) translate(5px, 5px); }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, #ffd700, #ff6b6b);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: particle-float 4s infinite ease-in-out;
+            opacity: 0;
+        }
+
+        @keyframes particle-float {
+            0% {
+                transform: translateY(0) translateX(0) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-200px) translateX(var(--tx)) scale(1);
+                opacity: 0;
+            }
+        }
+
+        .title {
+            margin-top: 20px;
+            font-size: clamp(24px, 6vw, 32px);
+            color: #ff003c;
+            text-align: center;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            letter-spacing: 3px;
+            animation: titleGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { text-shadow: 0 0 20px rgba(255, 215, 0, 0.5); }
+            50% { text-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 0 0 40px rgba(255, 215, 0, 0.4); }
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: sparkle 2s infinite;
+            opacity: 0;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        .light-burst {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: radial-gradient(circle,  #a00018, transparent 70%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .light-burst.active {
+            animation: lightBurst 1.5s ease-out forwards;
+        }
+
+        @keyframes lightBurst {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0);
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(20);
+            }
+        }
+
+        .firefly {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: radial-gradient(circle, #ffff00, #ffaa00);
+            border-radius: 50%;
+            box-shadow: 0 0 15px #ffff00, 0 0 30px #ffaa00;
+            opacity: 0;
+            pointer-events: none;
+            animation: fireflyFloat 8s infinite ease-in-out;
+        }
+
+        @keyframes fireflyFloat {
+            0% {
+                opacity: 0;
+                transform: translate(0, 0) scale(0.5);
+            }
+            10% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.8;
+                transform: translate(var(--fx), var(--fy)) scale(1);
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translate(calc(var(--fx) * 2), calc(var(--fy) * 2)) scale(0.5);
+            }
+        }
+
+        @keyframes fireflyPulse {
+            0%, 100% {
+                box-shadow: 0 0 10px #ffff00, 0 0 20px #ffaa00;
+            }
+            50% {
+                box-shadow: 0 0 20px #ffff00, 0 0 40px #ffaa00, 0 0 60px #ff8800;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <button class="reveal-button" id="revealBtn">Reveal the Magic</button>
+    <div class="light-burst" id="lightBurst"></div>
+    
+    <div class="container" id="container">
+        <div class="dome">
+            <div class="glass" id="glass"></div>
+            <div class="rose-container">
+                <div class="stem">
+                    <div class="leaf left"></div>
+                    <div class="leaf right"></div>
+                </div>
+                <div class="rose">
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal"></div>
+                    <div class="petal inner"></div>
+                    <div class="petal inner"></div>
+                    <div class="petal inner"></div>
+                    <div class="petal inner"></div>
+                    <div class="petal inner"></div>
+                </div>
+            </div>
+            <div class="base"></div>
+        </div>
+        <div class="title">I love you </div>
+    </div>
+
+    <!-- Audio element for background music -->
+    <audio id="backgroundMusic" loop>
+        <source src="JVKE - her (official lyric video) (mp3cut.net).mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const revealBtn = document.getElementById('revealBtn');
+        const container = document.getElementById('container');
+        const lightBurst = document.getElementById('lightBurst');
+        const glass = document.getElementById('glass');
+        const backgroundMusic = document.getElementById('backgroundMusic');
+        const starsContainer = document.getElementById('stars');
+        
+        // Initialize music volume
+        backgroundMusic.volume = 0.5;
+
+        // Create starry night background
+        function createStars() {
+            const starsCount = 200;
+            
+            for (let i = 0; i < starsCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                // Random position
+                const left = Math.random() * 100;
+                const top = Math.random() * 100;
+                
+                // Random size (1-3px)
+                const size = 1 + Math.random() * 2;
+                
+                // Random opacity and animation duration
+                const opacity = 0.3 + Math.random() * 0.7;
+                const duration = 3 + Math.random() * 5;
+                
+                star.style.left = `${left}%`;
+                star.style.top = `${top}%`;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.setProperty('--opacity', opacity);
+                star.style.setProperty('--duration', `${duration}s`);
+                star.style.animationDelay = `${Math.random() * 5}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Create magical particles
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 280 + 'px';
+            particle.style.bottom = '20px';
+            particle.style.setProperty('--tx', (Math.random() - 0.5) * 100 + 'px');
+            particle.style.animationDelay = Math.random() * 4 + 's';
+            glass.appendChild(particle);
+            
+            setTimeout(() => particle.remove(), 4000);
+        }
+
+        // Create sparkles
+        function createSparkle() {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.style.left = Math.random() * 280 + 'px';
+            sparkle.style.top = Math.random() * 300 + 'px';
+            sparkle.style.animationDelay = Math.random() * 2 + 's';
+            glass.appendChild(sparkle);
+            
+            setTimeout(() => sparkle.remove(), 2000);
+        }
+
+        // Create fireflies
+        function createFirefly() {
+            const firefly = document.createElement('div');
+            firefly.className = 'firefly';
+            
+            // Random starting position within the glass dome
+            const startX = Math.random() * 280;
+            const startY = Math.random() * 350;
+            firefly.style.left = startX + 'px';
+            firefly.style.top = startY + 'px';
+            
+            // Random floating path
+            const fx = (Math.random() - 0.5) * 200;
+            const fy = (Math.random() - 0.5) * 200;
+            firefly.style.setProperty('--fx', fx + 'px');
+            firefly.style.setProperty('--fy', fy + 'px');
+            
+            // Random delay and duration for variety
+            firefly.style.animationDelay = Math.random() * 3 + 's';
+            firefly.style.animationDuration = (6 + Math.random() * 4) + 's';
+            
+            // Add pulsing glow
+            const pulseAnimation = 'fireflyPulse ' + (1 + Math.random()) + 's ease-in-out infinite';
+            firefly.style.animation = firefly.style.animation + ', ' + pulseAnimation;
+            
+            glass.appendChild(firefly);
+            
+            // Remove after animation completes
+            setTimeout(() => firefly.remove(), 10000);
+        }
+
+        // Reveal button click handler
+        revealBtn.addEventListener('click', () => {
+            // Hide button
+            revealBtn.classList.add('hidden');
+            
+            // Show light burst
+            lightBurst.classList.add('active');
+            
+            // Play background music
+            backgroundMusic.play();
+            
+            // Show rose with delay
+            setTimeout(() => {
+                container.classList.add('visible');
+                
+                // Start particle effects
+                setInterval(createParticle, 300);
+                setInterval(createSparkle, 500);
+                setInterval(createFirefly, 800);
+            }, 800);
+        });
+
+        // Initialize the starry night
+        createStars();
+    </script>
+</body>
+</html>
